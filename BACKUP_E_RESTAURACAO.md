@@ -25,7 +25,9 @@
 
 > ⚠️ Os backups diários do servidor vão para `Drive/Backups Servidor/<data>/` e são **apagados após 14 dias**
 > (`/root/backup-to-drive.sh`, `KEEP_DRIVE=14`). Por isso o backup do EmpresaDB foi copiado para uma pasta separada.
-> Entre 20 e 25/11/2026 o backup diário falhou por falta de espaço em disco, por isso o completo mais novo é de 19/11.
+> Entre 20 e 26/11/2026 o backup diário falhou por falta de espaço em disco, por isso o completo mais novo é de 19/11.
+> Esse backup completo de 19/11 (todos os projetos, 33,5 GB, 265 arquivos) também foi copiado para
+> `Drive/Backups Servidor - Ultimo completo 2026-11-19/` (fora da rotação, conferido com `rclone check`: 0 diferenças).
 
 ### ✅ Estado em 2026-11-26: dados da Receita APAGADOS da VPS
 Para liberar espaço (disco 91% → 67%), foram removidos do banco `railway`:
