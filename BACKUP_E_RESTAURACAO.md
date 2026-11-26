@@ -22,6 +22,16 @@
 
 Em 2026-11: 9 usuários, 9 api_keys, 0 assinaturas/pagamentos ativos.
 
+### Backups na própria VPS (estado em 2026-11-26)
+- `/root/backups/dbempresas/clientes-20261126.dump`: dump **só do schema `clientes`** (`pg_dump -Fc -n clientes`,
+  103 KB, 19 tabelas, validado com `pg_restore --list`). Restaurar com `pg_restore -d railway --no-owner clientes-20261126.dump`.
+- `/root/backup-dbempresas.sh`: script de dump completo (`pg_dump -Fc`, guarda 2, exige 15 GB livres).
+  ⚠️ **Não estava no cron** e nunca tinha rodado.
+- `rclone` está instalado na VPS mas **sem configuração**, ou seja, **não existe envio automático para o Drive**.
+  O backup do Drive (§1) foi feito à mão.
+- Cron semanal de ETL (`0 6 * * 1 ... RUN_MODE=etl empresadb:latest`) reimporta a Receita toda segunda-feira.
+  Se as tabelas da Receita forem apagadas, **remova esse cron** antes, senão ele tenta reimportar ~91 GB.
+
 ---
 
 ## 2. Como estava rodando (Coolify)
@@ -99,5 +109,7 @@ Mais rápido se o backup completo for grande demais:
 ---
 
 ## 5. Histórico
-- **2026-11-26** — reCAPTCHA desligado (§4). Documento criado. Avaliação de liberar espaço na VPS
+- **2026-11-26** — reCAPTCHA desligado (§4) e imagem reconstruída na VPS (imagem anterior guardada como
+  `127.0.0.1:5000/ad-empresadb:pre-recaptcha`; uma edição local antiga de `auth.py` no servidor ficou em `git stash`).
+  Dump do schema `clientes` salvo na VPS. Documento criado. Avaliação de liberar espaço na VPS
   removendo as tabelas grandes da Receita (dados recriáveis), mantendo site, login e schema `clientes`.
