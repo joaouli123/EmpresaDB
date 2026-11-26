@@ -136,6 +136,12 @@ Mais rápido se o backup completo for grande demais:
 ---
 
 ## 5. Histórico
+- **2026-11-26 (tarde, depois)** — **Site RELIGADO.** Criados de novo no projeto Coolify `EmpresaDB`: Redis
+  `db-empresas-redis` (`swl3dveg2e2isdodo3ydsrxk`) e app `EmpresaDB` (`1am734kyc1to4nzh7jwslwvi`, imagem
+  `127.0.0.1:5000/ad-empresadb:latest`, porta 8000, domínios com e sem www), apontando para o mesmo Postgres
+  `l2bavkt5…` / database `railway` (logins preservados). Variáveis: `DB_*`/`DATABASE_URL` do Postgres do Coolify,
+  `REDIS_URL` do Redis novo, demais segredos do `.env` local, `ENVIRONMENT=production`, `RECAPTCHA_ENABLED=false`.
+  `/health` = healthy. Consultas de CNPJ seguem sem dados até reimportar a Receita (§3B).
 - **2026-11-26 (tarde)** — **App `EmpresaDB` e `db-empresas-redis` APAGADOS do Coolify** (site fora do ar) e imagem
   `127.0.0.1:5000/ad-empresadb` removida, para liberar espaço. O Postgres `db-empresas-postgres` (`l2bavkt5…`) **ficou**,
   porque guarda bancos de outros projetos; o database `railway` (usuários + tabelas pequenas) continua nele.
