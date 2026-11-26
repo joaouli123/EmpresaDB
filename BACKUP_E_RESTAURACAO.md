@@ -9,12 +9,34 @@
 
 | O quê | Onde | Observação |
 |---|---|---|
-| **Backup do banco (Postgres)** | Google Drive do dono → pasta **`EmpresaDB - Backup`** | Link: **_(pendente — adicionar quando a pasta for criada)_** |
+| **Backup do banco (Postgres)** | Google Drive do dono → pasta **`EmpresaDB - Backup`** (raiz do Drive, **fora** da rotação) | https://drive.google.com/drive/folders/1kVb7mxtmjc3_xeXu1Sj89giIpTiddHEM (privado, só o dono abre) |
 | Código (API + frontend) | Este repositório: `github.com/joaouli123/EmpresaDB` | Branch `main` |
 | Segredos (`.env`) | **Só na máquina local do dono** (`.env` na raiz da pasta local) e nas variáveis do Coolify | ⚠️ **Nunca** commitar. Este repo é **público**. |
 | Dados públicos da Receita Federal | Download oficial (dados abertos CNPJ) | Podem ser reimportados com os scripts do repo (ver §3B) |
 
-### O que existe no banco
+### Arquivos na pasta `EmpresaDB - Backup` do Drive
+| Arquivo | O que é |
+|---|---|
+| `2026-11-19_banco-completo_railway.dump` | Banco **inteiro** (Receita + clientes), `pg_dump -Fc`, **7,07 GB**, md5 `d37f4efec6282fc88f06ef5aafe943d2` (validado com `pg_restore --list`) |
+| `2026-11-19_globals.sql` | Roles/usuários do Postgres |
+| `2026-11-19_manifest.json` | Relatório do backup diário daquele dia |
+| `2026-11-26_so-clientes.dump` | Só o schema `clientes` (**mais recente**: use este para usuários/chaves/planos) |
+| `LEIA-ME.txt` | Resumo deste guia |
+
+> ⚠️ Os backups diários do servidor vão para `Drive/Backups Servidor/<data>/` e são **apagados após 14 dias**
+> (`/root/backup-to-drive.sh`, `KEEP_DRIVE=14`). Por isso o backup do EmpresaDB foi copiado para uma pasta separada.
+> Entre 20 e 25/11/2026 o backup diário falhou por falta de espaço em disco, por isso o completo mais novo é de 19/11.
+
+### ✅ Estado em 2026-11-26: dados da Receita APAGADOS da VPS
+Para liberar espaço (disco 91% → 67%), foram removidos do banco `railway`:
+`vw_estabelecimentos_completos` (matview, 38 GB), `estabelecimentos` (28 GB), `empresas` (13 GB), `socios` (7,2 GB),
+`simples_nacional` (5 GB). **Ficaram**: schema `clientes` (9 usuários), tabelas pequenas de apoio (`municipios`, `cnaes`,
+`paises`, `naturezas_juridicas`, etc.) e o site/login no ar. As consultas de CNPJ **não funcionam** até reimportar (§3).
+O cron semanal de ETL foi comentado no `crontab` (cópia em `/root/backups/crontab-antes-20261126.txt`).
+⚠️ O container Postgres `l2bavkt5corfa6obj0huakok` **também guarda bancos de outros projetos** (`imobpro_db`,
+`huacontrol_db`, `crm_teste_*`): **nunca apagar o container**, só mexer no database `railway`.
+
+### O que existia no banco
 | Schema / tabelas | Tamanho aprox. | Importância |
 |---|---|---|
 | `public.estabelecimentos`, `empresas`, `socios`, `simples_nacional` + índices e materialized views | **~91 GB** | Dados públicos da Receita — **recriáveis** (≈ 1 dia de import) |
@@ -26,11 +48,11 @@ Em 2026-11: 9 usuários, 9 api_keys, 0 assinaturas/pagamentos ativos.
 - `/root/backups/dbempresas/clientes-20261126.dump`: dump **só do schema `clientes`** (`pg_dump -Fc -n clientes`,
   103 KB, 19 tabelas, validado com `pg_restore --list`). Restaurar com `pg_restore -d railway --no-owner clientes-20261126.dump`.
 - `/root/backup-dbempresas.sh`: script de dump completo (`pg_dump -Fc`, guarda 2, exige 15 GB livres).
-  ⚠️ **Não estava no cron** e nunca tinha rodado.
-- `rclone` está instalado na VPS mas **sem configuração**, ou seja, **não existe envio automático para o Drive**.
-  O backup do Drive (§1) foi feito à mão.
-- Cron semanal de ETL (`0 6 * * 1 ... RUN_MODE=etl empresadb:latest`) reimporta a Receita toda segunda-feira.
-  Se as tabelas da Receita forem apagadas, **remova esse cron** antes, senão ele tenta reimportar ~91 GB.
+  Agendado em `/etc/cron.d/backup-dbempresas`.
+- Backup diário de todo o servidor para o Drive: timer `coolify-daily-backup` (06:30 UTC) →
+  `/root/coolify-daily-backup.py` + `/root/backup-to-drive.sh` (rclone com config em `/root/.config/rclone/backup-drive.conf`).
+- Cron semanal de ETL (`0 6 * * 1 ... RUN_MODE=etl empresadb:latest`) reimportava a Receita toda segunda-feira.
+  **Desligado em 2026-11-26** (comentado). Religue só depois de restaurar/reimportar.
 
 ---
 
@@ -111,5 +133,6 @@ Mais rápido se o backup completo for grande demais:
 ## 5. Histórico
 - **2026-11-26** — reCAPTCHA desligado (§4) e imagem reconstruída na VPS (imagem anterior guardada como
   `127.0.0.1:5000/ad-empresadb:pre-recaptcha`; uma edição local antiga de `auth.py` no servidor ficou em `git stash`).
-  Dump do schema `clientes` salvo na VPS. Documento criado. Avaliação de liberar espaço na VPS
+  Dump do schema `clientes` salvo na VPS. Backup completo de 19/11 copiado para a pasta `EmpresaDB - Backup` no Drive
+  (fora da rotação). Tabelas grandes da Receita apagadas e cron de ETL desligado. Documento criado. Avaliação de liberar espaço na VPS
   removendo as tabelas grandes da Receita (dados recriáveis), mantendo site, login e schema `clientes`.
