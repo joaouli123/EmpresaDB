@@ -28,6 +28,9 @@
 > Entre 20 e 26/11/2026 o backup diário falhou por falta de espaço em disco, por isso o completo mais novo é de 19/11.
 > Esse backup completo de 19/11 (todos os projetos, 33,5 GB, 265 arquivos) também foi copiado para
 > `Drive/Backups Servidor - Ultimo completo 2026-11-19/` (fora da rotação, conferido com `rclone check`: 0 diferenças).
+> Desde 2026-11-26 a rotação **nunca apaga os 3 últimos backups com `status: success`** (`KEEP_OK=3` em
+> `/root/backup-to-drive.sh`; cópia do script antigo em `/root/backup-to-drive.sh.bak-20261126`), então dias de falha
+> não empurram mais os backups bons para fora.
 
 ### ✅ Estado em 2026-11-26: dados da Receita APAGADOS da VPS
 Para liberar espaço (disco 91% → 67%), foram removidos do banco `railway`:
