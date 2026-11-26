@@ -108,6 +108,9 @@ class Settings(BaseSettings):
     CNPJ_API_TOKEN: Optional[str] = None
 
     # reCAPTCHA (Google) - usado para verificar tokens enviados pelo frontend
+    # DESLIGADO por padrão (2026-11): o reCAPTCHA Enterprise parou de validar e travava login/cadastro.
+    # Para religar: corrigir as chaves no Google Cloud e setar RECAPTCHA_ENABLED=true no ambiente.
+    RECAPTCHA_ENABLED: bool = False
     RECAPTCHA_SITE_KEY: Optional[str] = ""
     RECAPTCHA_SECRET_KEY: Optional[str] = ""
     RECAPTCHA_PROJECT_ID: Optional[str] = ""

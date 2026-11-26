@@ -70,18 +70,13 @@ const Login = () => {
         throw new Error(`Falha ao carregar config em runtime (${response.status})`);
       }
 
+      // O backend é a fonte da verdade: chave vazia = reCAPTCHA desligado (RECAPTCHA_ENABLED=false).
       const config = await response.json();
       recaptchaSiteKeyRef.current = (config?.recaptchaSiteKey || '').trim();
-
-      if (!recaptchaSiteKeyRef.current) {
-        recaptchaSiteKeyRef.current = (import.meta.env.VITE_RECAPTCHA_SITE_KEY || '').trim();
-      }
-
       return recaptchaSiteKeyRef.current;
     } catch (error) {
       console.warn('[reCAPTCHA] runtime config load failed:', error?.message || error);
-      recaptchaSiteKeyRef.current = (import.meta.env.VITE_RECAPTCHA_SITE_KEY || '').trim();
-      return recaptchaSiteKeyRef.current;
+      return '';
     }
   };
 
@@ -146,8 +141,11 @@ const Login = () => {
   // Load Google reCAPTCHA script once
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    ensureRecaptchaReady().catch((error) => {
-      console.warn('[reCAPTCHA] preload failed:', error?.message || error);
+    getRecaptchaSiteKey().then((siteKey) => {
+      if (!siteKey) return; // reCAPTCHA desligado
+      ensureRecaptchaReady().catch((error) => {
+        console.warn('[reCAPTCHA] preload failed:', error?.message || error);
+      });
     });
 
     return () => {
@@ -336,8 +334,9 @@ const Login = () => {
     try {
       if (isLogin) {
         // LOGIN - execute reCAPTCHA v3 with action 'login'
-        const loginRecaptchaToken = await executeRecaptcha('login');
-        if (!loginRecaptchaToken) {
+        const recaptchaOn = !!(await getRecaptchaSiteKey());
+        const loginRecaptchaToken = recaptchaOn ? await executeRecaptcha('login') : '';
+        if (recaptchaOn && !loginRecaptchaToken) {
           setError('Falha ao validar reCAPTCHA. Atualize a página e tente novamente.');
           return;
         }
@@ -442,8 +441,9 @@ const Login = () => {
 
         try {
           // execute reCAPTCHA v3 with action 'register' and get token
-          const token = await executeRecaptcha('register');
-          if (!token) {
+          const recaptchaOn = !!(await getRecaptchaSiteKey());
+          const token = recaptchaOn ? await executeRecaptcha('register') : '';
+          if (recaptchaOn && !token) {
             setError('Falha ao validar reCAPTCHA. Atualize a página e tente novamente.');
             return;
           }

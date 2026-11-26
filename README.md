@@ -1,5 +1,8 @@
 # 🏢 API CNPJ Brasil - Consulta Completa de Dados Empresariais
 
+> 💾 **Backup, onde estão os dados e como restaurar:** veja [`BACKUP_E_RESTAURACAO.md`](BACKUP_E_RESTAURACAO.md).
+> ⚠️ O reCAPTCHA do login está **desligado** (estava quebrado) — detalhes na seção 4 desse arquivo.
+
 Sistema completo de consulta de dados públicos da Receita Federal do Brasil (RFB) com mais de **55 milhões de estabelecimentos** e **26,5 milhões de sócios** cadastrados.
 
 ## 📊 Base de Dados Atualizada

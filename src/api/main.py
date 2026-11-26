@@ -153,7 +153,7 @@ async def api_root():
 @app.get("/api/runtime-config")
 async def runtime_config():
     return {
-        "recaptchaSiteKey": settings.RECAPTCHA_SITE_KEY or ""
+        "recaptchaSiteKey": (settings.RECAPTCHA_SITE_KEY or "") if settings.RECAPTCHA_ENABLED else ""
     }
 
 @app.get("/health")

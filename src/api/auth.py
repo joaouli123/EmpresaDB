@@ -155,6 +155,9 @@ def is_disposable_email(email: str) -> bool:
 
 
 def verify_recaptcha_v3(token: Optional[str], expected_action: str, client_ip: str, request: Request) -> None:
+    if not settings.RECAPTCHA_ENABLED:
+        return
+
     project_id = (settings.RECAPTCHA_PROJECT_ID or '').strip()
     api_key = (settings.RECAPTCHA_API_KEY or '').strip()
     site_key = (settings.RECAPTCHA_SITE_KEY or '').strip()
