@@ -136,6 +136,10 @@ Mais rápido se o backup completo for grande demais:
 ---
 
 ## 5. Histórico
+- **2026-11-26 (tarde)** — **App `EmpresaDB` e `db-empresas-redis` APAGADOS do Coolify** (site fora do ar) e imagem
+  `127.0.0.1:5000/ad-empresadb` removida, para liberar espaço. O Postgres `db-empresas-postgres` (`l2bavkt5…`) **ficou**,
+  porque guarda bancos de outros projetos; o database `railway` (usuários + tabelas pequenas) continua nele.
+  Para voltar: criar um Redis + app novo no Coolify a partir deste repo (buildpack Dockerfile, §2) com as variáveis do `.env` local.
 - **2026-11-26** — reCAPTCHA desligado (§4) e imagem reconstruída na VPS (imagem anterior guardada como
   `127.0.0.1:5000/ad-empresadb:pre-recaptcha`; uma edição local antiga de `auth.py` no servidor ficou em `git stash`).
   Dump do schema `clientes` salvo na VPS. Backup completo de 19/11 copiado para a pasta `EmpresaDB - Backup` no Drive
